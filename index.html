@@ -6,8 +6,15 @@
 <meta name="theme-color" content="#030303">
 <title>new-year-2027</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030303;color:#fff;font-family:Arial,Helvetica,sans-serif}canvas{position:absolute;inset:0;width:100%;height:100%}.frame{position:absolute;inset:clamp(20px,4vw,56px);border:1px solid #ffffff19;pointer-events:none}.top,.bottom{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 20px}.top{top:22px}.bottom{bottom:22px}.label{font-size:11px;letter-spacing:.21em;color:#aaa;text-transform:uppercase}.center{position:absolute;top:21%;width:100%;text-align:center;pointer-events:none}.center p{font-size:11px;letter-spacing:.35em;text-transform:uppercase;color:#ccc}.message{position:absolute;left:8%;right:8%;top:68%;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.5s}.message.visible{opacity:1}.message h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(27px,5vw,58px);margin:0 0 12px}.message p{font-size:14px;color:#bbb;line-height:1.5;letter-spacing:.04em;margin:0}button{pointer-events:auto;background:#090909b3;color:white;border:1px solid #ffffff48;padding:12px 17px;border-radius:99px;cursor:pointer;font-size:13px;white-space:nowrap}button:hover,button:focus-visible{background:#fff;color:#000}#progress{position:absolute;bottom:0;left:0;height:1px;background:#eee;width:0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:560px){.frame{inset:14px}.top,.bottom{padding:0 12px}.label{font-size:9px;letter-spacing:.13em}.center{top:25%}.message{top:64%}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03040b;color:#fff;font-family:Arial,Helvetica,sans-serif}canvas{position:absolute;inset:0;width:100%;height:100%}.frame{position:absolute;inset:clamp(20px,4vw,56px);border:1px solid #ffffff19;pointer-events:none}.top,.bottom{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 20px}.top{top:22px}.bottom{bottom:22px}.label{font-size:11px;letter-spacing:.21em;color:#aaa;text-transform:uppercase}.center{position:absolute;top:21%;width:100%;text-align:center;pointer-events:none}.center p{font-size:11px;letter-spacing:.35em;text-transform:uppercase;color:#ccc}.message{position:absolute;left:8%;right:8%;top:68%;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.5s}.message.visible{opacity:1}.message h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(27px,5vw,58px);margin:0 0 12px}.message p{font-size:14px;color:#bbb;line-height:1.5;letter-spacing:.04em;margin:0}button{pointer-events:auto;background:#090909b3;color:white;border:1px solid #ffffff48;padding:12px 17px;border-radius:99px;cursor:pointer;font-size:13px;white-space:nowrap}button:hover,button:focus-visible{background:#fff;color:#000}#progress{position:absolute;bottom:0;left:0;height:1px;background:#eee;width:0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:560px){.frame{inset:14px}.top,.bottom{padding:0 12px}.label{font-size:9px;letter-spacing:.13em}.center{top:25%}.message{top:64%}}
 .center .zh{letter-spacing:.16em;font-size:12px;margin-top:8px;color:#bcbcbc}.message .zh-title{font:400 clamp(22px,3.5vw,36px) Georgia,"PingFang SC","Noto Serif CJK SC",serif;color:#fff;letter-spacing:.15em;margin:0 0 9px}.message .zh-wish{margin-top:6px}@media(max-height:560px){.message{top:61%}.message h1{margin-bottom:3px}.message .zh-title{margin-bottom:4px}.message p{font-size:12px}.message .zh-wish{margin-top:2px}}
+body{background:
+  radial-gradient(ellipse at 17% 24%,rgba(52,64,123,.25),transparent 42%),
+  radial-gradient(ellipse at 85% 65%,rgba(72,43,111,.2),transparent 46%),
+  radial-gradient(ellipse at 53% 3%,rgba(33,69,111,.14),transparent 38%),
+  #03040b;
+}
+body::before{content:"";position:absolute;inset:-30%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(77,94,151,.13),rgba(45,52,92,.07) 22%,transparent 46%);transform:rotate(-28deg);filter:blur(34px)}
 </style>
 </head>
 <body>
@@ -50,7 +57,14 @@ function resize(){
     const p=a[Math.min(a.length-1,Math.floor(i*a.length/count))],q=b[Math.min(b.length-1,Math.floor(i*b.length/count))];
     return {p,q,ox:random(0,w),oy:random(0,h),r:random(.65,1.55),s:random(0,6.28),drift:random(12,45),delay:random(0,.65)};
   });
-  stars=Array.from({length:Math.round(Math.min(100,w*h/9000))},()=>({x:random(0,w),y:random(0,h),s:random(0,6.28),r:random(.3,1)}));
+  const starCount=Math.round(clamp(w*h/1600,160,850));
+  stars=Array.from({length:starCount},(_,i)=>{
+    const x=random(0,w);
+    const inGalaxy=i<starCount*.45;
+    const y=inGalaxy?h*.78-x/w*h*.56+random(-h*.15,h*.15)+random(-h*.11,h*.11):random(0,h);
+    const bright=Math.random()<.06;
+    return {x,y,s:random(0,6.28),r:bright?random(.8,1.45):random(.25,.7),alpha:bright?random(.45,.8):random(.12,.35),bright};
+  });
 }
 function burst(x,y){
   const colors=['#ffe6ae','#f9b4ca','#9bd8ff','#d0afff','#ffffff'];
@@ -75,8 +89,13 @@ function frame(now){
   const p=reduced?3:t<3?0:t<5?1:t<8.5?2:3;setPhase(p);
   progress.style.width=(reduced?100:clamp(t/8.5*100,0,100))+'%';
   for(const star of stars){
-    ctx.fillStyle='rgba(255,255,255,'+(.1+.18*(.5+.5*Math.sin(t*1.4+star.s)))+')';
+    const flicker=reduced?1:.72+.28*Math.sin(t*1.1+star.s);
+    ctx.fillStyle='rgba(215,229,255,'+(star.alpha*flicker)+')';
     ctx.beginPath();ctx.arc(star.x,star.y,star.r,0,6.29);ctx.fill();
+    if(star.bright){
+      ctx.fillStyle='rgba(175,199,255,.06)';
+      ctx.beginPath();ctx.arc(star.x,star.y,star.r*3.5,0,6.29);ctx.fill();
+    }
   }
   if(p===3&&!reduced&&t>=nextBurst){
     burst(random(w*.12,w*.88),random(h*.12,h*.38));nextBurst=t+random(.38,.75);
