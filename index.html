@@ -14,7 +14,12 @@ body{background:
   radial-gradient(ellipse at 53% 3%,rgba(33,69,111,.14),transparent 38%),
   #03040b;
 }
-body::before{content:"";position:absolute;inset:-30%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(77,94,151,.13),rgba(45,52,92,.07) 22%,transparent 46%);transform:rotate(-28deg);filter:blur(34px)}
+body::before,body::after{content:"";position:absolute;inset:-30%;pointer-events:none;filter:blur(34px);animation:nebula-drift 24s ease-in-out infinite alternate}
+body::before{background:radial-gradient(ellipse at center,rgba(77,94,151,.23),rgba(45,52,92,.12) 22%,transparent 46%);--rotation:-28deg}
+body::after{background:radial-gradient(ellipse at 65% 45%,rgba(92,54,141,.19),rgba(39,38,82,.09) 25%,transparent 49%);--rotation:18deg;animation-duration:31s;animation-direction:alternate-reverse}
+@keyframes nebula-drift{from{transform:translate(-11vw,7vh) rotate(var(--rotation)) scale(.9)}to{transform:translate(11vw,-7vh) rotate(calc(var(--rotation) + 15deg)) scale(1.15)}}
+#sky{z-index:1}.frame,.center,.message{z-index:2}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
 </style>
 </head>
 <body>
@@ -36,6 +41,7 @@ const random=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ease=t=>t*t*(3-2*t);
 const mix=(a,b,t)=>a+(b-a)*t;
+const wrap=(value,size)=>((value%size)+size)%size;
 let w,h,dpr,particles=[],stars=[],sparks=[],start=0,last=0,nextBurst=0,phase=-1;
 function targets(year){
   mask.width=Math.ceil(w);mask.height=Math.ceil(h);
@@ -63,7 +69,7 @@ function resize(){
     const inGalaxy=i<starCount*.45;
     const y=inGalaxy?h*.78-x/w*h*.56+random(-h*.15,h*.15)+random(-h*.11,h*.11):random(0,h);
     const bright=Math.random()<.06;
-    return {x,y,s:random(0,6.28),r:bright?random(.8,1.45):random(.25,.7),alpha:bright?random(.45,.8):random(.12,.35),bright};
+    return {x,y,s:random(0,6.28),r:bright?random(.8,1.45):random(.25,.7),alpha:bright?random(.45,.8):random(.12,.35),bright,speed:bright?random(12,22):random(3,10)};
   });
 }
 function burst(x,y){
@@ -89,12 +95,14 @@ function frame(now){
   const p=reduced?3:t<3?0:t<5?1:t<8.5?2:3;setPhase(p);
   progress.style.width=(reduced?100:clamp(t/8.5*100,0,100))+'%';
   for(const star of stars){
-    const flicker=reduced?1:.72+.28*Math.sin(t*1.1+star.s);
+    const spaceTime=reduced?0:now/1000;
+    const x=wrap(star.x+spaceTime*star.speed,w),y=wrap(star.y-spaceTime*star.speed*.36,h);
+    const flicker=reduced?1:.72+.28*Math.sin(spaceTime*1.1+star.s);
     ctx.fillStyle='rgba(215,229,255,'+(star.alpha*flicker)+')';
-    ctx.beginPath();ctx.arc(star.x,star.y,star.r,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.arc(x,y,star.r,0,6.29);ctx.fill();
     if(star.bright){
       ctx.fillStyle='rgba(175,199,255,.06)';
-      ctx.beginPath();ctx.arc(star.x,star.y,star.r*3.5,0,6.29);ctx.fill();
+      ctx.beginPath();ctx.arc(x,y,star.r*3.5,0,6.29);ctx.fill();
     }
   }
   if(p===3&&!reduced&&t>=nextBurst){
