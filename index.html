@@ -4,20 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#030303">
-<title>2027 • A New Beginning</title>
+<title>new-year-2027</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030303;color:#fff;font-family:Arial,Helvetica,sans-serif}canvas{position:absolute;inset:0;width:100%;height:100%}.frame{position:absolute;inset:clamp(20px,4vw,56px);border:1px solid #ffffff19;pointer-events:none}.top,.bottom{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 20px}.top{top:22px}.bottom{bottom:22px}.label{font-size:11px;letter-spacing:.21em;color:#aaa;text-transform:uppercase}.center{position:absolute;top:21%;width:100%;text-align:center;pointer-events:none}.center p{font-size:11px;letter-spacing:.35em;text-transform:uppercase;color:#ccc}.message{position:absolute;left:8%;right:8%;top:68%;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.5s}.message.visible{opacity:1}.message h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(27px,5vw,58px);margin:0 0 12px}.message p{font-size:14px;color:#bbb;line-height:1.5;letter-spacing:.04em;margin:0}button{pointer-events:auto;background:#090909b3;color:white;border:1px solid #ffffff48;padding:12px 17px;border-radius:99px;cursor:pointer;font-size:13px;white-space:nowrap}button:hover,button:focus-visible{background:#fff;color:#000}#progress{position:absolute;bottom:0;left:0;height:1px;background:#eee;width:0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:560px){.frame{inset:14px}.top,.bottom{padding:0 12px}.label{font-size:9px;letter-spacing:.13em}.center{top:25%}.message{top:64%}}
+.center .zh{letter-spacing:.16em;font-size:12px;margin-top:8px;color:#bcbcbc}.message .zh-title{font:400 clamp(22px,3.5vw,36px) Georgia,"PingFang SC","Noto Serif CJK SC",serif;color:#fff;letter-spacing:.15em;margin:0 0 9px}.message .zh-wish{margin-top:6px}@media(max-height:560px){.message{top:61%}.message h1{margin-bottom:3px}.message .zh-title{margin-bottom:4px}.message p{font-size:12px}.message .zh-wish{margin-top:2px}}
 </style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="frame">
-<div class="top"><span class="label">New Year's Eve</span><span class="label">2026 / 2027</span></div>
-<div class="bottom"><span class="label" id="status">Gathering light</span><button id="replay">Replay ↻</button></div>
+<div class="top"><span class="label">New Year's Eve · 跨年</span><span class="label">2026 / 2027</span></div>
+<div class="bottom"><span class="label" id="status">Gathering light</span><button id="replay">Replay · 重播 ↻</button></div>
 <div id="progress"></div>
 </div>
-<div class="center"><p id="caption">Every ending is a beginning</p></div>
-<section class="message" id="message"><h1>Happy New Year!</h1><p>May 2027 be filled with light, joy and new possibilities.</p></section>
+<div class="center"><p id="caption">Every ending is a beginning</p><p class="zh" id="captionZh" lang="zh-Hans">每一个结束，都是新的开始</p></div>
+<section class="message" id="message"><h1>Happy New Year!</h1><p class="zh-title" lang="zh-Hans">新年快乐！</p><p>May 2027 be filled with light, joy and new possibilities.</p><p class="zh-wish" lang="zh-Hans">愿2027年充满光芒、喜悦与无限可能。</p></section>
 <div class="sr" role="status" id="announcement">2026 is forming from particles of light.</div>
 <script>
 const canvas=document.querySelector('#sky'),ctx=canvas.getContext('2d');
@@ -63,6 +64,7 @@ function setPhase(p){
   if(p===phase)return;phase=p;
   statusEl.textContent=['Gathering light','Farewell, 2026','A new beginning','Welcome, 2027'][p];
   caption.textContent=['Every ending is a beginning','One last moment','Let the future unfold','The year is yours'][p];
+  document.querySelector('#captionZh').textContent=['每一个结束，都是新的开始','再见，2026','迎接崭新的未来','你好，2027'][p];
   announcement.textContent=['2026 is forming from particles of light.','2026 shines in the night.','The particles are forming 2027.','Happy New Year 2027!'][p];
   message.classList.toggle('visible',p===3);
 }
